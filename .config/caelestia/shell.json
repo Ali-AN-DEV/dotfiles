@@ -1,0 +1,97 @@
+{
+    "appearance": {
+        "transparency": {
+            "base": 0.80,
+            "enabled": true,
+            "layers": 0.9
+        }
+    },
+    "bar": {
+        "statusIcons": [
+            {
+                "enabled": true,
+                "id": "audio"
+            },
+            {
+                "enabled": true,
+                "id": "kbLayout"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": false,
+                "id": "microphone"
+            },
+            {
+                "enabled": true,
+                "id": "network"
+            },
+            {
+                "enabled": true,
+                "id": "battery"
+            },
+            {
+                "enabled": false,
+                "id": "lockStatus"
+            }
+        ],
+        "workspaces": {
+            "activeTrail": false
+        }
+    },
+    "general": {
+        "mediaGifSpeedAdjustment": 550,
+        "sessionGifSpeed": 0.8,
+        "apps": {
+            "terminal": ["kitty"]
+        },
+        "idle": {
+            "lockBeforeSleep": true,
+            "inhibitWhenAudio": true,
+            "inhibitWhenCharging": false,
+            "timeouts": [
+                {
+                    "timeout": 600,
+                    "idleAction": "lock",
+                    "inhibitWhenAudio": true,
+                    "inhibitWhenCharging": false,
+                    "respectInhibitors": true
+                },
+                {
+                    "timeout": 800,
+                    "idleAction": "dpms off",
+                    "returnAction": "dpms on"
+                },
+                {
+                    "timeout": 3600,
+                    "idleAction": ["suspendThenHibernate"]
+                }
+            ]
+        }
+    },
+    "launcher": {
+        "maxWallpapers": 15
+    },
+    "services": {
+        "defaultPlayer": "Feishin",
+        "gpuType": "Nvidia",
+        "lyricsBackend": "Auto"
+    },
+    "utilities": {
+        "toasts": {
+            "capsLockChanged": false,
+            "kbLayoutChanged": false,
+            "numLockChanged": false
+        }
+    },
+
+
+    "paths": {
+        "sessionGif": "root:/assets/kurukuru.gif",
+        "mediaGif": "root:/assets/bongocat.gif",
+        "noNotifsPic": "root:/assets/dino.png",
+        "lockNoNotifsPic": "root:/assets/dino.png"
+    }
+}
