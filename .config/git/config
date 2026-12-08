@@ -1,0 +1,17 @@
+[user]
+    name = Ali-AN-DEV
+    email = ali.advantage26@gmail.com
+
+[includeIf "hasconfig:remote.*.url:git@github.com-ali-an:*/**"]
+    path = ~/.config/git/config-ali-a-n
+[includeIf "hasconfig:remote.*.url:https://github.com/GEI-IPM-614G010222627/**"]
+    path = ~/.config/git/config-ali-a-n
+[includeIf "hasconfig:remote.*.url:git@github.com:GEI-IPM-614G010222627/**"]
+    path = ~/.config/git/config-ali-a-n
+
+[url "git@github.com-ali-an:GEI-IPM-614G010222627/"]
+    insteadOf = https://github.com/GEI-IPM-614G010222627/
+    insteadOf = git@github.com:GEI-IPM-614G010222627/
+
+[init]
+    defaultBranch = main

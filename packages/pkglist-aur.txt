@@ -1,0 +1,16 @@
+android-studio
+astra-foundry
+caelestia-cli
+caelestia-firefox-theme
+caelestia-shell
+darkly-bin
+equibop-bin
+feishin-bin
+osu-lazer-bin
+papirus-folders
+qtengine
+quickshell-git
+rtl88x2bu-dkms-git
+spicetify-cli
+spicetify-marketplace-bin
+spotify-edge

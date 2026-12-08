@@ -32,7 +32,7 @@ local vars = require("variables")
 
 
 --binds 
-hl.bind(vars.kbObsidian, hl.dsp.exec_cmd(vars.obsidian))
+hl.bind("SUPER + O", hl.dsp.exec_cmd("obsidian"))
 
 hl.window_rule({
     match = { class = "equibop" },

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""cbz-cover: pone la portada correcta como primera imagen de un CBZ.
+
+Uso:
+  cbz-cover preview ARCHIVO.cbz [...]           Extrae las primeras páginas para verlas
+  cbz-cover set --page N ARCHIVO.cbz [...]      Mueve la página N al principio como portada
+  cbz-cover set --image foto.jpg ARCHIVO.cbz    Añade una imagen externa como portada
+
+La portada se guarda en la raíz del CBZ como "0000_cover.<ext>": ese nombre
+se ordena antes que cualquier página y contiene "cover", así que la usan como
+portada Kavita, Komga, KOReader, Readest y KCC. Las demás imágenes y el
+ComicInfo.xml se copian byte a byte, sin recomprimir.
+"""
+import argparse
+import os
+import re
+import shutil
+import sys
+import tempfile
+import time
+import zipfile
+from pathlib import Path
+
+IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".jxl")
+COVER_STEM = "0000_cover"
+
+
+def natkey(s):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
+
+
+def list_images(zf):
+    names = [
+        i.filename
+        for i in zf.infolist()
+        if not i.is_dir()
+        and i.filename.lower().endswith(IMG_EXT)
+        and not i.filename.startswith("__MACOSX")
+    ]
+    return sorted(names, key=natkey)
+
+
+def is_our_cover(name):
+    return "/" not in name and Path(name).stem == COVER_STEM
+
+
+def cmd_preview(args):
+    base = Path(tempfile.gettempdir()) / "cbz-cover"
+    for cbz in args.cbz:
+        with zipfile.ZipFile(cbz) as zf:
+            imgs = list_images(zf)
+            out = base / Path(cbz).stem
+            if out.exists():
+                shutil.rmtree(out)
+            out.mkdir(parents=True)
+            print(f"\n{cbz}  ({len(imgs)} imágenes)")
+            for n, name in enumerate(imgs[: args.n], 1):
+                (out / f"{n:02d}{Path(name).suffix.lower()}").write_bytes(zf.read(name))
+                print(f"  {n:>2}  {name}")
+    print(f"\nVista previa guardada en: {base}")
+
+
+def rewrite(cbz, cover_bytes, cover_ext, drop_name, backup):
+    cbz = Path(cbz)
+    tmp = cbz.with_name(cbz.name + ".tmp")
+    try:
+        with zipfile.ZipFile(cbz) as src, zipfile.ZipFile(tmp, "w") as dst:
+            info = zipfile.ZipInfo(COVER_STEM + cover_ext, time.localtime()[:6])
+            info.compress_type = zipfile.ZIP_STORED
+            dst.writestr(info, cover_bytes)
+            used = {i.filename for i in src.infolist()}
+            for item in src.infolist():
+                if item.filename == drop_name:
+                    continue
+                if is_our_cover(item.filename):
+                    # Portada puesta en una ejecución anterior: no se borra,
+                    # se manda al final del tomo con un nombre sin "cover".
+                    ext = Path(item.filename).suffix.lower()
+                    n = 1
+                    while f"zzzz_portada_anterior_{n}{ext}" in used:
+                        n += 1
+                    new_name = f"zzzz_portada_anterior_{n}{ext}"
+                    used.add(new_name)
+                    moved = zipfile.ZipInfo(new_name, item.date_time)
+                    moved.compress_type = item.compress_type
+                    dst.writestr(moved, src.read(item.filename))
+                    continue
+                dst.writestr(item, src.read(item.filename))
+        if backup:
+            shutil.copy2(cbz, cbz.with_name(cbz.name + ".bak"))
+        os.replace(tmp, cbz)
+    except BaseException:
+        if tmp.exists():
+            tmp.unlink()
+        raise
+
+
+def cmd_set(args):
+    if (args.page is None) == (args.image is None):
+        sys.exit("Indica --page N o --image FOTO (una de las dos).")
+    if args.image and len(args.cbz) > 1:
+        sys.exit("--image solo se puede usar con un CBZ a la vez.")
+    for cbz in args.cbz:
+        with zipfile.ZipFile(cbz) as zf:
+            imgs = list_images(zf)
+            if args.page is not None:
+                if not 1 <= args.page <= len(imgs):
+                    print(f"Saltado {cbz}: solo tiene {len(imgs)} imágenes.")
+                    continue
+                name = imgs[args.page - 1]
+                data, ext, drop = zf.read(name), Path(name).suffix.lower(), name
+            else:
+                img = Path(args.image)
+                if img.suffix.lower() not in IMG_EXT:
+                    sys.exit(f"Formato de imagen no soportado: {img.suffix}")
+                data, ext, drop = img.read_bytes(), img.suffix.lower(), None
+        rewrite(cbz, data, ext, drop, args.backup)
+        origen = f"página {args.page}" if args.page else args.image
+        print(f"OK  {cbz}  (portada: {origen})")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="cbz-cover", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    pv = sub.add_parser("preview", help="extrae las primeras páginas para verlas")
+    pv.add_argument("-n", type=int, default=4, help="cuántas páginas (por defecto 4)")
+    pv.add_argument("cbz", nargs="+")
+    pv.set_defaults(func=cmd_preview)
+
+    st = sub.add_parser("set", help="pone la portada al principio")
+    st.add_argument("--page", type=int, help="número de página (como en preview) que es la portada")
+    st.add_argument("--image", help="imagen externa a usar como portada")
+    st.add_argument("--backup", action="store_true", help="guarda una copia .bak del original")
+    st.add_argument("cbz", nargs="+")
+    st.set_defaults(func=cmd_set)
+
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

@@ -28,7 +28,7 @@ hl.config({
     },
     input = {
         --accel_profile = "flat",
-        kb_layout = "us,es",
+        kb_layout = "es,us",
     },
     misc = {
         vrr = 0,

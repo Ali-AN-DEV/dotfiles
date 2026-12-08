@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""cbz-merge: junta varios CBZ de capítulos en un solo CBZ de tomo.
+
+Uso:
+  cbz-merge TOMO.cbz CAP1.cbz CAP2.cbz ...
+
+Los capítulos se añaden en el orden en que se pasan. Las páginas se
+renombran como 01_001.jpg, 01_002.jpg, 02_001.jpg... (capítulo_página) para
+que cualquier lector las muestre en ese orden. Las imágenes se copian tal
+cual, sin recomprimir. Si TOMO.cbz ya existe, no se sobrescribe.
+"""
+import re
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".jxl")
+
+
+def natkey(s):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    out = Path(sys.argv[1])
+    chapters = [Path(p) for p in sys.argv[2:]]
+
+    if out.exists():
+        sys.exit(f"Ya existe {out}: bórralo o elige otro nombre.")
+    missing = [str(c) for c in chapters if not c.is_file()]
+    if missing:
+        sys.exit("No encuentro estos capítulos:\n  " + "\n  ".join(missing))
+
+    tmp = out.with_name(out.name + ".tmp")
+    total = 0
+    try:
+        with zipfile.ZipFile(tmp, "w") as dst:
+            for ci, chap in enumerate(chapters, 1):
+                with zipfile.ZipFile(chap) as src:
+                    pages = sorted(
+                        (i for i in src.infolist()
+                         if not i.is_dir()
+                         and i.filename.lower().endswith(IMG_EXT)
+                         and not i.filename.startswith("__MACOSX")),
+                        key=lambda i: natkey(i.filename),
+                    )
+                    for pi, page in enumerate(pages, 1):
+                        name = f"{ci:02d}_{pi:03d}{Path(page.filename).suffix.lower()}"
+                        info = zipfile.ZipInfo(name, time.localtime()[:6])
+                        info.compress_type = zipfile.ZIP_STORED
+                        dst.writestr(info, src.read(page.filename))
+                    print(f"  {chap.name}: {len(pages)} páginas")
+                    total += len(pages)
+        tmp.replace(out)
+    except BaseException:
+        if tmp.exists():
+            tmp.unlink()
+        raise
+    print(f"OK  {out}  ({len(chapters)} capítulos, {total} páginas)")
+
+
+if __name__ == "__main__":
+    main()
