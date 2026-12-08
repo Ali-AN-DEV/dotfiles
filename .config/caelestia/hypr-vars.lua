@@ -2,7 +2,7 @@ return {
     terminal = "kitty",
     browser = "brave",
     obsidian = "obsidian",
-    volumeStep = 5,
+    editor = "code",
 
     -- Gaps
     workspaceGaps = 20,
@@ -15,6 +15,7 @@ return {
     -- Blur
     blurSize = 9,
     blurPasses = 1,
+    blurSpecialWs = true,
 
     -- Special workspaces toggles
     kbSpecialWs = "SUPER + S",

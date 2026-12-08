@@ -41,7 +41,7 @@
             "feishin": {
                 "enable": true,
                 "match": [{ "class": "feishin" }],
-                "command": ["feishin"],
+                "command": ["feishin", "--disable-audio-output"],
                 "move": true
             }
         },

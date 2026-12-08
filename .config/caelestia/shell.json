@@ -1,10 +1,13 @@
 {
     "appearance": {
         "transparency": {
-            "base": 0.80,
+            "base": 0.8,
             "enabled": true,
             "layers": 0.9
         }
+    },
+    "background": {
+        "wallpaperEnabled": true
     },
     "bar": {
         "statusIcons": [
@@ -41,38 +44,63 @@
             "activeTrail": false
         }
     },
+    "dashboard": {
+        "resourceUpdateInterval": 3000
+    },
     "general": {
-        "mediaGifSpeedAdjustment": 550,
-        "sessionGifSpeed": 0.8,
         "apps": {
-            "terminal": ["kitty"]
+            "terminal": [
+                "kitty"
+            ]
         },
         "idle": {
-            "lockBeforeSleep": true,
             "inhibitWhenAudio": true,
             "inhibitWhenCharging": false,
+            "lockBeforeSleep": true,
             "timeouts": [
                 {
-                    "timeout": 600,
+                    "enabled": true,
                     "idleAction": "lock",
                     "inhibitWhenAudio": true,
                     "inhibitWhenCharging": false,
-                    "respectInhibitors": true
+                    "respectInhibitors": true,
+                    "timeout": 600
                 },
                 {
-                    "timeout": 800,
+                    "enabled": true,
                     "idleAction": "dpms off",
-                    "returnAction": "dpms on"
+                    "inhibitWhenAudio": false,
+                    "inhibitWhenCharging": false,
+                    "respectInhibitors": true,
+                    "returnAction": "dpms on",
+                    "timeout": 800
                 },
                 {
-                    "timeout": 3600,
-                    "idleAction": ["suspendThenHibernate"]
+                    "enabled": true,
+                    "idleAction": [
+                        "suspendThenHibernate"
+                    ],
+                    "inhibitWhenAudio": false,
+                    "inhibitWhenCharging": false,
+                    "respectInhibitors": true,
+                    "timeout": 3600
                 }
             ]
-        }
+        },
+        "mediaGifSpeedAdjustment": 550,
+        "sessionGifSpeed": 0.8
     },
     "launcher": {
+        "hiddenApps": [
+            "org.freedesktop.MalcontentControl"
+        ],
         "maxWallpapers": 15
+    },
+    "paths": {
+        "lockNoNotifsPic": "root:/assets/dino.png",
+        "mediaGif": "root:/assets/bongocat.gif",
+        "noNotifsPic": "root:/assets/dino.png",
+        "sessionGif": "root:/assets/kurukuru.gif"
     },
     "services": {
         "defaultPlayer": "Feishin",
@@ -85,13 +113,5 @@
             "kbLayoutChanged": false,
             "numLockChanged": false
         }
-    },
-
-
-    "paths": {
-        "sessionGif": "root:/assets/kurukuru.gif",
-        "mediaGif": "root:/assets/bongocat.gif",
-        "noNotifsPic": "root:/assets/dino.png",
-        "lockNoNotifsPic": "root:/assets/dino.png"
     }
 }

@@ -27,7 +27,7 @@ hl.config({
         workspace_swipe_forever = false,
     },
     input = {
-        accel_profile = "",
+        --accel_profile = "flat",
         kb_layout = "us,es",
     },
     misc = {
